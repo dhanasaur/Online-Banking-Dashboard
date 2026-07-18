@@ -1,0 +1,372 @@
+Here's the complete text extracted from the SRS PDF:
+
+---
+
+**Online Banking Dashboard (SRS)**
+
+## 1. Introduction
+
+### 1.1 Purpose
+The purpose of this SRS is to detail the functional and non-functional requirements for a simplified Online Banking Dashboard. The system will enable users to manage their bank accounts, perform core financial transactions like deposits, withdrawals, and transfers, and view their complete transaction history. This document serves as a comprehensive guide for the development, testing, and deployment of the system, ensuring all features and constraints specified in the problem statement are met.
+
+### 1.2 Scope
+The Online Banking Dashboard is a self-contained application for managing personal bank accounts and transactions.
+
+**In-Scope:**
+- **Account Management:** Creation, viewing of individual and all account details.
+- **Transaction Management:** Execution of deposits, withdrawals, and transfers between accounts.
+- **Transaction History:** Retrieval and display of a chronological list of all transactions for a given account.
+- **Data Models:** The system will use the specified Account and Transaction data models.
+- **Technology Stack:** The backend will be developed with Spring Boot, the frontend with React, and the database will be MySQL.
+- **Core Validations:** Implementation of all specified business logic and data validations (e.g., minimum balance, unique account numbers, positive amounts).
+
+**Out-of-Scope:**
+- Advanced financial services (e.g., loans, credit cards, investments).
+- Multi-user authentication and roles beyond a single user managing accounts (e.g., joint accounts, administrator roles).
+- Mobile-specific features (the scope is a web-based dashboard).
+- Integration with external banking networks or payment gateways beyond internal transfers.
+- Detailed security features like biometric authentication or advanced fraud detection.
+
+### 1.3 Definitions, Acronyms, and Abbreviations
+
+| Term / Acronym | Definition |
+|---|---|
+| SRS | Software Requirements Specification |
+| FR | Functional Requirement |
+| NFR | Non-Functional Requirement |
+| API | Application Programming Interface |
+| REST | Representational State Transfer, an architectural style for APIs |
+| CRUD | Create, Read, Update, Delete - fundamental database operations |
+| UI | User Interface |
+| React | A JavaScript library for building user interfaces |
+| Spring Boot | A framework for building standalone, production-grade Spring-based Applications |
+| MySQL | An open-source relational database management system |
+| PII | Personally Identifiable Information |
+| Atomicity | A property of database transactions where either all operations succeed or none do. |
+| JWT | JSON Web Token, a common method for authentication |
+
+*Export to Sheets*
+
+### 1.4 References
+- The provided project statement and API specifications.
+- Spring Boot and React official documentation.
+- MySQL official documentation.
+
+### 1.5 Overview
+The remainder of this SRS document is organized as follows:
+- **Section 2 (Overall Description):** High-level overview of the product, its users, operating environment, and key constraints.
+- **Section 3 (Specific Requirements):** Details all functional requirements (FRs), non-functional requirements (NFRs), external interface requirements, and database specifications.
+- **Section 4 (System Features):** Groups FRs into logical, user-centric features.
+- **Section 5 (Data Model):** Outlines the conceptual data models for Account and Transaction.
+- **Section 6 (Appendices):** Contains supplementary information like a glossary and a Role-Based Access Control matrix.
+
+## 2. Overall Description
+
+### 2.1 Product Perspective
+The Online Banking Dashboard is a **standalone web application** built with a RESTful API backend using Spring Boot and a dynamic frontend using React. It is a simplified, prototype system designed to demonstrate core banking functionalities. It is not intended to be part of a larger banking system but functions as a complete solution for its specified scope.
+
+### 2.2 Product Functions
+The primary functions of the system are:
+- **Account Dashboard:** Provide a centralized view of all accounts with key details and actions.
+- **Financial Transactions:** Process deposits, withdrawals, and transfers securely and reliably.
+- **Transaction History:** Maintain and display a detailed, filterable history of all account activity.
+- **Form-Based Interaction:** Use a form-driven approach for creating accounts and performing transactions.
+- **Backend API:** All business logic is handled by a robust Spring Boot API, which serves the React frontend.
+
+### 2.3 User Characteristics
+- **Customer / Account Holder (Primary User):**
+  - **Demographics:** A single user who owns and manages one or more accounts.
+  - **Goals:** To easily monitor account balances, perform transactions, and keep track of financial history through an intuitive interface.
+  - **Skills:** Assumed to have basic web navigation and form submission skills.
+- **System Administrator (Implicit Role):**
+  - **Demographics:** Developers or IT staff responsible for managing the system's infrastructure.
+  - **Goals:** To ensure system uptime, data integrity, and perform backups.
+  - **Skills:** Technical knowledge of Spring Boot, React, and MySQL.
+
+### 2.4 Operating Environment
+- **Frontend:** Standard web browsers (Chrome, Firefox, Safari, Edge) on desktop and mobile devices.
+- **Backend:** A server environment capable of running a Spring Boot application (e.g., Linux, Windows, or a cloud platform).
+- **Database:** A MySQL instance, which can be local or hosted on a server, must be accessible to the backend.
+- **Network Connectivity:** A stable internet connection is required for all user and system interactions.
+
+### 2.5 Constraints
+- **Technology Stack:** The system must be built using Spring Boot (Backend), React (Frontend), and MySQL (Database).
+- **Data Consistency:** The system is explicitly required to ensure **atomicity and data consistency** for all financial transactions.
+- **Validations:** All specified data validations (e.g., unique 10-digit account number, minimum initial balance of 500.00, minimum final balance of 500.00) must be enforced on the backend.
+- **API-Driven:** All frontend functionalities must be powered by the backend's RESTful API.
+- **Simplicity:** The system is a simplified dashboard and should not include complex features outside of the defined scope.
+
+### 2.6 Assumptions and Dependencies
+- **Dedicated Database:** A dedicated MySQL database will be available for the application.
+- **Server Environment:** A server environment to host the Spring Boot application is available.
+- **Security:** The system will operate within a secure network environment, and basic security measures (e.g., HTTPS) will be implemented.
+- **Single-User Context:** The system is designed for a single user to manage their accounts, and the API does not need to handle complex multi-user authentication.
+
+## 3. Specific Requirements
+
+### 3.1 Functional Requirements (FRs)
+
+**FR1: User Account Creation**
+**Description:** The system shall allow the creation of new bank accounts with specific details and enforce strict business validations.
+**Detailed Requirements:**
+- The system shall expose a `POST /api/accounts` endpoint to create a new Account.
+- The request body must include `accountNumber`, `accountHolderName`, `balance`, and `accountType`.
+- The system shall validate that the `accountNumber` is a unique, 10-digit string.
+- The `accountHolderName` must not be empty.
+- The initial `balance` must be greater than or equal to 500.00.
+- The `accountType` must be either "Savings" or "Checking."
+- The system shall respond with a `201 Created` status on success or a `400 Bad Request` with an error message on validation failure.
+
+**FR2: View All Accounts**
+**Description:** The system shall display a high-level overview of all bank accounts in a user-friendly dashboard format.
+**Detailed Requirements:**
+- The system shall expose a `GET /api/accounts` endpoint to retrieve a list of all accounts.
+- The frontend "Account Dashboard" component shall display each account in a card format.
+- Each account card shall show the `accountNumber`, `accountHolderName`, and `balance`.
+- The dashboard shall include a "Create New Account" button at the top for easy access.
+
+**FR3: View Detailed Account Information**
+**Description:** The system shall provide a dedicated view for a single account, showing all details and a complete transaction history.
+**Detailed Requirements:**
+- The system shall expose a `GET /api/accounts/{accountId}` endpoint to retrieve a single account object.
+- The frontend "Account Details" component shall display all account details, including the `accountId`, `accountNumber`, `accountHolderName`, `balance`, and `accountType`.
+- The page shall include dedicated buttons for "Deposit," "Withdraw," and "Transfer" to initiate transactions.
+- The transaction history for this account shall be displayed in a table below the account details.
+
+**FR4: Deposit Funds**
+**Description:** The system shall process a deposit transaction, increasing the balance of a specified account.
+**Detailed Requirements:**
+- The system shall expose a `POST /api/transactions/deposit` endpoint.
+- The request body must include `accountId`, `amount`, and a `description`.
+- The system shall validate that the `amount` is greater than 0.
+- The system shall ensure the specified `accountId` exists.
+- The system shall respond with a `200 OK` status and the updated Account object on success.
+- The system shall create a new Transaction record with `transactionType` as "DEPOSIT."
+
+**FR5: Withdraw Funds**
+**Description:** The system shall process a withdrawal transaction, decreasing the balance of an account while enforcing a minimum balance constraint.
+**Detailed Requirements:**
+- The system shall expose a `POST /api/transactions/withdraw` endpoint (inferred from problem statement).
+- The request body must include `accountId`, `amount`, and `description`.
+- The system shall validate that the `amount` is greater than 0.
+- The system shall validate that the `final balance` after withdrawal will be greater than or equal to 500.00.
+- The system shall respond with a `200 OK` status and the updated Account object on success.
+- The system shall return a `400 Bad Request` with an "Insufficient funds" message on validation failure.
+- The system shall create a new Transaction record with `transactionType` as "WITHDRAWAL."
+
+**FR6: Transfer Funds**
+**Description:** The system shall securely transfer funds from one account to another, ensuring the source account has a sufficient balance.
+**Detailed Requirements:**
+- The system shall expose a `POST /api/transactions/transfer` endpoint.
+- The request body must include `fromAccountId`, `toAccountId`, `amount`, and `description`.
+- The system shall validate that the `amount` is greater than 0.
+- The system shall validate that `fromAccountId` and `toAccountId` exist and are not the same.
+- The system shall validate that the `fromAccountId` has a sufficient balance to perform the transfer while maintaining its minimum balance of 500.00.
+- The system shall perform a credit and debit transaction atomically to ensure data consistency.
+- The system shall create two Transaction records (one for each account) with `transactionType` as "TRANSFER."
+
+**FR7: View Transaction History**
+**Description:** The system shall provide a paginated and sortable list of all transactions for a specific account.
+**Detailed Requirements:**
+- The system shall expose a `GET /api/transactions/account/{accountId}` endpoint to retrieve a list of Transaction objects.
+- The list of transactions must be sorted in descending order by `transactionDate` (newest first).
+- The frontend "Transaction History" component shall display a table with the following columns: Transaction ID, Type, Amount, Description, Date, and Recipient.
+- For withdrawals and transfers, the Amount column shall be displayed with a negative sign.
+
+**FR8: Account Dashboard Component**
+**Description:** The frontend shall provide a clear and organized main dashboard view for the user.
+**Detailed Requirements:**
+- The component shall render a grid of account "cards" based on the data from the `/api/accounts` endpoint.
+- Each card shall be a distinct component displaying the account details.
+- Each card shall include a "View Details" button that navigates to the detailed account view.
+
+**FR9: Transaction Forms**
+**Description:** The frontend shall provide dedicated forms for each transaction type to simplify user input.
+**Detailed Requirements:**
+- A "Create Account Form" shall collect the required details with client-side validation for number format, name, and balance.
+- "Deposit" and "Withdraw" forms shall have input fields for `amount` and `description` with client-side validation for a positive amount.
+- The "Transfer Form" shall have inputs for `recipient ID`, `amount`, and `description` with a client-side check to ensure the recipient and sender are not the same account.
+
+**FR10: Real-time UI Updates & Feedback**
+**Description:** The frontend shall provide immediate visual feedback for all user actions and API calls.
+**Detailed Requirements:**
+- A loading indicator shall be displayed while waiting for an API response.
+- Success and failure messages shall be presented to the user upon the completion of a transaction or form submission.
+- Client-side validation feedback shall be displayed inline with the form fields (e.g., "Account number must be 10 digits").
+
+**FR11: Backend Data Consistency and Atomicity**
+**Description:** The system must ensure that all financial transactions are treated as atomic operations to prevent data corruption.
+**Detailed Requirements:**
+- For a single transaction (e.g., transfer), all database operations (e.g., debiting one account and crediting another) must either all succeed or all fail together.
+- The system shall use database transactions to wrap multi-step operations to guarantee the ACID (Atomicity, Consistency, Isolation, Durability) properties are upheld.
+- In the event of a partial failure, the system must roll back the transaction to its initial state.
+
+**FR12: Handling Insufficient Funds**
+**Description:** The system shall gracefully handle and reject transaction requests that would violate the minimum balance constraint.
+**Detailed Requirements:**
+- For a withdrawal, if the final balance would fall below 500.00, the transaction must be rejected.
+- For a transfer, if the source account's final balance would fall below 500.00, the transaction must be rejected.
+- The system shall return a `400 Bad Request` and a clear error message (e.g., "Insufficient funds. Minimum balance of 500.00 must be maintained.").
+
+## Part 3: Specific Requirements (Non-Functional, External Interfaces, and Database)
+
+### 3.2 Non-Functional Requirements (NFRs)
+
+#### 3.2.1 Performance Requirements
+**Description:** The system must deliver quick and responsive performance for all financial operations.
+**Detailed Requirements:**
+- **Transaction Time:** All financial transactions (deposit, withdrawal, transfer) must be processed and completed within **2 seconds**.
+- **API Response Time:** 95% of all GET requests (e.g., viewing account details, transaction history) shall return a response within **1 second**.
+- **Concurrent Operations:** The system shall support a reasonable number of concurrent transactions without data corruption or performance degradation.
+- **Scalability:** The architecture should be designed to handle a future increase in the number of accounts and transactions.
+
+#### 3.2.2 Security Requirements
+**Description:** The system shall implement robust security measures to protect user data, prevent unauthorized access, and ensure the integrity of financial transactions.
+**Detailed Requirements:**
+- **Authentication:** A secure authentication mechanism must be in place to restrict access to the dashboard.
+- **Data in Transit:** All communication between the React frontend and the Spring Boot backend must be encrypted using **TLS 1.2 or higher (HTTPS)**.
+- **Data at Rest:** Sensitive data, such as account numbers and balances, should be protected in the MySQL database (e.g., through proper access controls and encryption where necessary).
+- **Input Validation:** The backend API must perform all specified validations and sanitize all inputs to prevent malicious attacks such as SQL injection.
+- **Error Handling:** The system shall return generic, non-descriptive error messages to the user to prevent information leakage about the backend infrastructure.
+- **Audit Trails:** All financial transactions should be logged with a timestamp and associated account details for auditing purposes.
+
+#### 3.2.3 Reliability Requirements
+**Description:** The system must operate consistently and dependably, ensuring data is not lost or corrupted.
+**Detailed Requirements:**
+- **Availability:** The system shall aim for an uptime of **99.5%**, excluding scheduled maintenance.
+- **Data Integrity:** As explicitly required, the system must ensure **atomicity and data consistency** for all transactions. Any failure during a transaction must result in a full rollback to the initial state.
+- **Disaster Recovery:** A backup plan for the MySQL database shall be in place to allow for recovery in case of system failure.
+
+#### 3.2.4 Usability Requirements
+**Description:** The system shall be intuitive and easy for the user to navigate and perform transactions.
+**Detailed Requirements:**
+- **Intuitive UI:** The React frontend components (Dashboard, Details, Forms) must have a clean and logical layout, making it easy for the user to find information and perform actions.
+- **Form Guidance:** All forms shall provide clear labels, instructions, and real-time validation feedback to the user.
+- **Clear Feedback:** The system shall display clear success or failure messages after each transaction or form submission.
+
+#### 3.2.5 Maintainability Requirements
+**Description:** The system must be designed to allow for easy bug fixes, updates, and future enhancements.
+**Detailed Requirements:**
+- **Modularity:** The backend (Spring Boot) and frontend (React) must be developed as separate, decoupled modules.
+- **Code Quality:** The codebase for both the frontend and backend must be well-structured, documented, and adhere to established coding standards.
+- **Deployment:** The system shall support a straightforward deployment process for both the frontend and backend components.
+
+#### 3.2.6 Portability Requirements
+**Description:** The system should be able to run on different server environments with minimal modification.
+**Detailed Requirements:**
+- The Spring Boot application should be packaged as a single executable JAR file.
+- The system should use standard, open-source technologies (Java, JavaScript, MySQL) to minimize platform dependencies.
+
+### 3.3 External Interface Requirements
+
+#### 3.3.1 User Interfaces
+- **Account Dashboard:** A web component displaying all accounts in a card format, with "View Details" and "Create New Account" buttons.
+- **Account Details:** A web component showing a single account's full details, transaction buttons, and a transaction history table.
+- **Transaction Forms:** Web components for creating accounts, deposits, withdrawals, and transfers, each with input fields and validation.
+- **Transaction History Table:** A table with columns for ID, Type, Amount, Description, Date, and Recipient, sorted by date.
+
+#### 3.3.2 Software Interfaces
+- **Backend API:** A RESTful API built with Spring Boot, providing the endpoints specified in the problem statement for account and transaction management.
+- **Frontend Integration:** The React frontend will use a library like Axios or Fetch to call the backend APIs.
+
+#### 3.3.3 Communication Interfaces
+- All API calls must use the **HTTPS protocol** for secure communication.
+- Data exchange between the frontend and backend shall be in **JSON format**.
+
+### 3.4 Database Requirements
+**Description:** The MySQL database must be structured to support the Account and Transaction data models while ensuring data integrity and consistency.
+**Detailed Requirements:**
+- **Schema:** The database must contain two primary tables: Account and Transaction.
+- **Account Table:**
+  - `accountId`: Primary key (Long).
+  - `accountNumber`: VARCHAR (10-digit, unique).
+  - `accountHolderName`: VARCHAR.
+  - `balance`: DOUBLE.
+  - `accountType`: VARCHAR ("Savings", "Checking").
+  - `createdDate`: DATETIME.
+- **Transaction Table:**
+  - `transactionId`: Primary key (Long).
+  - `accountId`: Foreign key (Long, references accountId in Account table).
+  - `amount`: DOUBLE.
+  - `transactionType`: VARCHAR ("DEPOSIT", "WITHDRAWAL", "TRANSFER").
+  - `description`: VARCHAR.
+  - `transactionDate`: DATETIME.
+  - `recipientAccountId`: Long (nullable, references accountId in Account table).
+- **Data Integrity:** The database must enforce foreign key constraints to ensure a transaction always links to a valid account.
+- **Atomicity:** The database schema and backend logic must be designed to ensure that TRANSFER operations are atomic, using a transaction mechanism to guarantee consistency.
+
+## 4. System Features (High-Level Grouping)
+
+This section provides a high-level grouping of the functional requirements into logical system features.
+
+- **4.1 Account Management**
+  - FR1: User Account Creation
+  - FR2: View All Accounts
+  - FR3: View Detailed Account Information
+- **4.2 Transaction Processing**
+  - FR4: Deposit Funds
+  - FR5: Withdraw Funds
+  - FR6: Transfer Funds
+  - FR11: Backend Data Consistency and Atomicity
+  - FR12: Handling Insufficient Funds
+- **4.3 Financial History & Reporting**
+  - FR7: View Transaction History
+- **4.4 User Interface & Experience**
+  - FR8: Account Dashboard Component
+  - FR9: Transaction Forms
+  - FR10: Real-time UI Updates & Feedback
+
+## 5. Data Model (Conceptual)
+
+This conceptual data model outlines the primary entities and their relationships within the Online Banking Dashboard system, based on the problem statement.
+
+- **Account:**
+  - **Attributes:** `accountId` (PK), `accountNumber`, `accountHolderName`, `balance`, `accountType`, `createdDate`.
+  - **Relationship:** A single Account can have many Transaction records.
+- **Transaction:**
+  - **Attributes:** `transactionId` (PK), `accountId` (FK), `amount`, `transactionType`, `description`, `transactionDate`, `recipientAccountId` (nullable, FK).
+  - **Relationship:** Each Transaction record belongs to exactly one Account. A `recipientAccountId` may refer to a second Account in the case of a transfer.
+
+## 6. Appendices
+
+### 6.1 Glossary of Terms
+This glossary defines key terms and acronyms used throughout this SRS document.
+- **Account:** A record in the system representing a user's bank account, identified by a unique 10-digit number.
+- **Atomicity:** A database transaction property ensuring that a series of operations is completed in its entirety or not at all.
+- **Dashboard:** The main user interface where all accounts are displayed in a summary format.
+- **Data Consistency:** A state where data in the database is valid and follows all defined rules and constraints.
+- **Deposit:** A transaction that adds money to an account.
+- **Transaction History:** A chronological record of all financial activities for a specific account.
+- **Transfer:** A transaction that moves money from one account to another.
+- **Withdrawal:** A transaction that removes money from an account.
+
+### 6.2 Role-Based Access Control (RBAC) Matrix
+
+This appendix details the access rights and functionalities available to the user roles within the system. Since the problem statement focuses on a single user, the roles are simplified to "Customer" and an implicit "System" role which performs automated or administrative tasks.
+
+| Feature / Functionality | Customer | System / Administrator |
+|---|---|---|
+| **Account Management** | | |
+| Create New Account | Create | N/A |
+| View All Accounts | View | View |
+| View Detailed Account | View | View |
+| **Financial Transactions** | | |
+| Deposit Funds | Create | N/A |
+| Withdraw Funds | Create | N/A |
+| Transfer Funds | Create | N/A |
+| **History & Reporting** | | |
+| View Transaction History | View | View |
+| **Data & System Integrity** | | |
+| Enforce Transaction Atomicity | N/A | Manage |
+| Perform Data Backups | N/A | Manage |
+| Handle Error Responses | View (error messages) | Manage (logging) |
+
+*Export to Sheets*
+
+**Key:**
+- **Create:** Ability to add new records/entries (e.g., new accounts or transactions).
+- **View:** Ability to see information.
+- **Manage:** Broader control over a feature, encompassing administrative actions and system-level operations.
+- **N/A:** Not Applicable / No Access.
+
+---
